@@ -15,8 +15,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useWorshipFlow } from '@/context/worship-flow-context';
 import type { Song } from '@/lib/types';
-import { Sparkles, LoaderCircle } from 'lucide-react';
-import { suggestLyricLabels } from '@/ai/flows/suggest-lyric-labels';
 import { useToast } from '@/hooks/use-toast';
 
 interface SongFormProps {
@@ -31,7 +29,6 @@ export function SongForm({ isOpen, setIsOpen, song }: SongFormProps) {
   const [number, setNumber] = useState('');
   const [title, setTitle] = useState('');
   const [lyrics, setLyrics] = useState('');
-  const [isAiLoading, setIsAiLoading] = useState(false);
 
   useEffect(() => {
     if (song) {
@@ -60,42 +57,13 @@ export function SongForm({ isOpen, setIsOpen, song }: SongFormProps) {
     setIsOpen(false);
   };
 
-  const handleSuggestLabels = async () => {
-    if (!lyrics.trim()) {
-        toast({ title: 'Info', description: 'Please enter some lyrics first.' });
-        return;
-    }
-    setIsAiLoading(true);
-    try {
-        const result = await suggestLyricLabels({ lyrics });
-        
-        const labeledLyrics = result.reduce((acc, current, index, array) => {
-            const prevLabel = index > 0 ? array[index - 1].label : null;
-            if (current.label !== prevLabel) {
-                acc += `\n${current.label}\n`;
-            }
-            acc += `${current.line}\n`;
-            return acc;
-        }, '').trim();
-        
-        setLyrics(labeledLyrics);
-        toast({ title: 'Success', description: 'AI has suggested labels for your lyrics.' });
-    } catch (error) {
-        console.error('AI Error:', error);
-        toast({ title: 'Error', description: 'Failed to get AI suggestions.', variant: 'destructive' });
-    } finally {
-        setIsAiLoading(false);
-    }
-  };
-
-
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[425px] bg-card text-card-foreground">
         <DialogHeader>
           <DialogTitle className="font-headline">{song ? 'Edit Song' : 'Add New Song'}</DialogTitle>
           <DialogDescription>
-            Fill in the details for the song. You can use AI to help label verses and choruses.
+            Fill in the details for the song.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
@@ -138,14 +106,6 @@ export function SongForm({ isOpen, setIsOpen, song }: SongFormProps) {
                   placeholder={`Verse 1\nYour lyrics here...\n\nChorus\nMore lyrics...`}
                   required
                 />
-                 <Button type="button" variant="outline" size="sm" onClick={handleSuggestLabels} disabled={isAiLoading}>
-                    {isAiLoading ? (
-                        <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                        <Sparkles className="mr-2 h-4 w-4" />
-                    )}
-                    Suggest Labels with AI
-                </Button>
               </div>
             </div>
           </div>
