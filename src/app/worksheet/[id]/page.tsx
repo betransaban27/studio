@@ -99,11 +99,11 @@ export default function WorksheetPage() {
             </Button>
         </div>
       </header>
-      <main className="flex flex-1 flex-col overflow-hidden p-4 md:p-6">
-        <div className="grid md:grid-cols-2 gap-4 flex-1">
+      <main className="flex-1 overflow-y-auto p-4 md:p-6">
+        <div className="grid md:grid-cols-2 gap-4">
           {/* Kolom Kiri: Preview dan Tambah Lagu */}
           <div className="flex flex-col gap-4">
-            <Card className="flex flex-col bg-card/50 flex-1">
+            <Card className="flex flex-col bg-card/50">
               <CardHeader className='py-4'>
                 <CardTitle className="font-headline text-lg font-semibold text-card-foreground">
                   {selectedSong?.title || "Pratinjau Slide"}
