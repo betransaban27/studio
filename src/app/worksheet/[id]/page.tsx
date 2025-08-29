@@ -109,7 +109,7 @@ export default function WorksheetPage() {
               </CardHeader>
               <PreviewPanel song={selectedSong}/>
             </Card>
-             <div className="mt-auto">
+             <div>
                 <Button className='w-full' onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>
                     <Plus className="mr-2 h-4 w-4" /> Tambah Lagu
                 </Button>
