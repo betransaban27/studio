@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -20,11 +19,22 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useWorshipFlow } from '@/context/worship-flow-context';
-import { FilePlus2, FolderKanban, Music } from 'lucide-react';
+import { FilePlus2, FolderKanban, Library, Music, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 export default function Home() {
   const router = useRouter();
-  const { worksheets, createWorksheet } = useWorshipFlow();
+  const { worksheets, createWorksheet, deleteWorksheet } = useWorshipFlow();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [newWorksheetName, setNewWorksheetName] = useState('');
 
@@ -45,10 +55,16 @@ export default function Home() {
             WorshipFlow
           </h1>
         </div>
-        <Button onClick={() => setDialogOpen(true)} size="sm">
-          <FilePlus2 className="mr-2 h-4 w-4" />
-          New Worksheet
-        </Button>
+        <div className='flex items-center gap-2'>
+            <Button variant="outline" onClick={() => router.push('/library')} size="sm">
+                <Library className="mr-2 h-4 w-4" />
+                Song Library
+            </Button>
+            <Button onClick={() => setDialogOpen(true)} size="sm">
+              <FilePlus2 className="mr-2 h-4 w-4" />
+              New Worksheet
+            </Button>
+        </div>
       </header>
       <main className="flex-1 overflow-y-auto p-4 md:p-6">
         <div className="space-y-4">
@@ -58,14 +74,38 @@ export default function Home() {
               className="cursor-pointer bg-secondary/30 hover:bg-secondary/60"
               onClick={() => router.push(`/worksheet/${worksheet.id}`)}
             >
-              <CardHeader className="flex-row items-center gap-4 space-y-0">
-                <FolderKanban className="h-8 w-8 text-primary" />
-                <div>
-                  <CardTitle>{worksheet.name}</CardTitle>
-                  <CardDescription>
-                    {worksheet.songs.length} songs
-                  </CardDescription>
+              <CardHeader className="flex-row items-center justify-between space-y-0">
+                <div className="flex items-center gap-4">
+                    <FolderKanban className="h-8 w-8 text-primary" />
+                    <div>
+                    <CardTitle>{worksheet.name}</CardTitle>
+                    <CardDescription>
+                        {worksheet.songs.length} songs
+                    </CardDescription>
+                    </div>
                 </div>
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                         <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={e => e.stopPropagation()}>
+                            <Trash2 className="h-4 w-4"/>
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the worksheet.
+                        </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={(e) => {
+                            e.stopPropagation();
+                            deleteWorksheet(worksheet.id)
+                        }}>Delete</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
               </CardHeader>
             </Card>
           ))}

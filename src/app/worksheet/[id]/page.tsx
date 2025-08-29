@@ -11,6 +11,8 @@ import {
   ArrowUp,
   Download,
   GripVertical,
+  Library,
+  Pencil,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -21,6 +23,7 @@ import { PreviewPanel } from '@/components/app/preview-panel';
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -81,13 +84,24 @@ export default function WorksheetPage() {
             </Button>
             <Sheet>
                 <SheetTrigger asChild>
-                    <Button size="icon"><Plus /></Button>
+                    <Button><Plus /> Add Song</Button>
                 </SheetTrigger>
                 <SheetContent>
                     <SheetHeader>
-                        <SheetTitle>Add Song from Library</SheetTitle>
+                        <SheetTitle>Add from Library</SheetTitle>
+                        <SheetDescription>Select a song to add to this worksheet.</SheetDescription>
                     </SheetHeader>
-                    <ScrollArea className='h-[calc(100vh-80px)] mt-4'>
+                    <div className="py-4 flex flex-col gap-4">
+                        <Button variant="outline" onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>
+                            <Plus className="mr-2 h-4 w-4" />
+                            Create New Song
+                        </Button>
+                        <Button variant="secondary" onClick={() => router.push('/library')}>
+                            <Library className="mr-2 h-4 w-4" />
+                            Go to Main Library
+                        </Button>
+                    </div>
+                    <ScrollArea className='h-[calc(100vh-200px)] mt-4'>
                         <div className="space-y-2 pr-3">
                         {songLibrary.map((song) => (
                           <div
@@ -99,6 +113,7 @@ export default function WorksheetPage() {
                               <p className="font-semibold text-card-foreground">{song.title}</p>
                               <p className="text-sm text-muted-foreground">{song.number}</p>
                             </div>
+                            <Plus className="h-5 w-5 text-muted-foreground opacity-0 group-hover:opacity-100" />
                           </div>
                         ))}
                       </div>
@@ -149,6 +164,17 @@ export default function WorksheetPage() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                router.push(`/song/edit/${song.id}?worksheetId=${worksheetId}`);
+                            }}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
                             disabled={index === 0}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -195,11 +221,6 @@ export default function WorksheetPage() {
            </Card>
         </div>
       </main>
-       <footer className="h-20 border-t p-4 flex items-center justify-center">
-            <Button className="w-full" size="lg" onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>
-                <Plus className="mr-2"/> Add New Song
-            </Button>
-       </footer>
     </div>
   );
 }

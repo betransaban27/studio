@@ -131,12 +131,16 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
 
   const addSong = (song: Omit<Song, 'id'>, worksheetId?: string) => {
     const newSong = { ...song, id: Date.now().toString() };
-    const newSongs = [...songs, newSong];
-    setSongs(newSongs);
+    setSongs(prev => [...prev, newSong]);
+    
     if (worksheetId) {
-        addSongToWorksheet(newSong.id, worksheetId);
+        setWorksheets(prev => prev.map(w => {
+            if (w.id === worksheetId) {
+                return {...w, songs: [...w.songs, newSong]};
+            }
+            return w;
+        }));
     }
-    toast({ title: 'Success', description: 'Song added successfully.' });
   };
 
   const updateSong = (updatedSong: Song) => {
@@ -149,7 +153,6 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
         songs: w.songs.map((s) => (s.id === updatedSong.id ? updatedSong : s)),
       }))
     );
-    toast({ title: 'Success', description: 'Song updated successfully.' });
   };
 
   const deleteSong = (songId: string) => {
@@ -160,7 +163,6 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
     toast({
       title: 'Success',
       description: 'Song deleted from the library.',
-      variant: 'destructive',
     });
   };
 

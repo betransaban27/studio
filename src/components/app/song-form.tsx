@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useWorshipFlow } from '@/context/worship-flow-context';
 import type { Song } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Save } from 'lucide-react';
+import { ArrowLeft, Library, Save } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 
 interface SongFormProps {
@@ -34,8 +34,7 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
     }
   }, [song]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSave = () => {
     if (!title || !lyrics) {
         toast({ title: 'Error', description: 'Title and lyrics are required.', variant: 'destructive' });
         return;
@@ -43,14 +42,16 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
 
     if (song) {
       updateSong({ id: song.id, number, title, lyrics });
+      toast({ title: 'Success', description: 'Song updated successfully.' });
     } else {
       addSong({ number, title, lyrics }, worksheetId);
+      toast({ title: 'Success', description: 'Song created successfully.' });
     }
     
     if (worksheetId) {
         router.push(`/worksheet/${worksheetId}`);
     } else {
-        router.back();
+        router.push('/library');
     }
   };
 
@@ -63,13 +64,11 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
             <h1 className="font-headline text-xl font-semibold">
                 {song ? 'Edit Song' : 'Add New Song'}
             </h1>
-            <Button size="icon" onClick={handleSubmit}>
-                <Save />
-            </Button>
+            <div />
         </header>
 
         <main className="flex-1 overflow-y-auto p-4">
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-6">
                 <Card>
                     <CardHeader>
                         <CardTitle>Song Details</CardTitle>
@@ -113,8 +112,13 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
                         />
                     </CardContent>
                 </Card>
-            </form>
+            </div>
         </main>
+        <footer className="h-20 border-t p-4 flex items-center justify-center">
+            <Button className="w-full" size="lg" onClick={handleSave}>
+                <Save className="mr-2"/> {worksheetId ? "Save and Add to Worksheet" : "Save to Library"}
+            </Button>
+       </footer>
       </div>
   );
 }
