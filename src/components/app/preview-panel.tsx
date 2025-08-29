@@ -24,7 +24,7 @@ const renderLyricsWithHighlight = (lyrics: string) => {
 
 export function PreviewPanel({ song }: PreviewPanelProps) {
   const [slideIndex, setSlideIndex] = useState(0);
-  const [fontSize, setFontSize] = useState(28);
+  const [fontSize, setFontSize] = useState(12);
 
   const slides = useMemo(() => {
     if (!song) return [];
