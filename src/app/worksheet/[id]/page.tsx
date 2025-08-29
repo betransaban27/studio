@@ -97,9 +97,6 @@ export default function WorksheetPage() {
                 <Download className="mr-2 h-4 w-4" />
                 Ekspor
             </Button>
-            <Button onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>
-              <Plus className="mr-2 h-4 w-4" /> Tambah Lagu
-            </Button>
         </div>
       </header>
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">
@@ -112,6 +109,11 @@ export default function WorksheetPage() {
               </CardHeader>
               <PreviewPanel song={selectedSong}/>
             </Card>
+             <div className="mt-4">
+                <Button className='w-full' onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>
+                    <Plus className="mr-2 h-4 w-4" /> Tambah Lagu
+                </Button>
+            </div>
         </div>
 
         <div className="flex-1 md:flex-[2_2_0%]">
