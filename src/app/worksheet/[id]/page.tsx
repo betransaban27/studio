@@ -99,9 +99,9 @@ export default function WorksheetPage() {
             </Button>
         </div>
       </header>
-      <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">
-        <div className="flex-1">
-             <Card className="sticky top-6 flex flex-col bg-card/50">
+      <main className="flex flex-1 flex-col gap-4 overflow-hidden p-4 md:flex-row md:p-6">
+        <div className="flex flex-[3] flex-col gap-4">
+             <Card className="flex flex-col bg-card/50">
               <CardHeader className='py-4'>
                 <CardTitle className="font-headline text-lg font-semibold text-card-foreground">
                   {selectedSong?.title || "Pratinjau Slide"}
@@ -109,22 +109,22 @@ export default function WorksheetPage() {
               </CardHeader>
               <PreviewPanel song={selectedSong}/>
             </Card>
-             <div className="mt-4">
+             <div className="mt-auto">
                 <Button className='w-full' onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>
                     <Plus className="mr-2 h-4 w-4" /> Tambah Lagu
                 </Button>
             </div>
         </div>
 
-        <div className="flex-1 md:flex-[2_2_0%]">
-          <Card>
+        <div className="flex flex-[2] flex-col">
+          <Card className="flex-1 flex flex-col">
             <CardHeader>
                 <CardTitle>Daftar Lagu</CardTitle>
                 <CardDescription>{worksheet.songs.length} lagu</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ScrollArea className="h-[calc(100vh-500px)]">
-                  <div className="space-y-2 pr-3">
+            <CardContent className="flex-1 overflow-hidden">
+                <ScrollArea className="h-full pr-3">
+                  <div className="space-y-2">
                     {worksheet.songs.map((song, index) => (
                       <div
                         key={song.id}
