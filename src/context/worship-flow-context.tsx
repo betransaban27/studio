@@ -1,28 +1,30 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import React, from 'react';
-import { createContext, useContext, useState, useMemo, useEffect } from 'react';
-import type { Song, Worksheet, CaseType } from '@/lib/types';
-import { toSentenceCase, toTitleCase } from '@/lib/utils';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import type { Song, Worksheet } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
-const initialSongs: Song[] = [
+const initialWorksheets: Worksheet[] = [
   {
-    id: '1',
-    number: 'KJ 13:1',
-    title: 'Allah Bapa, Tuhan',
-    lyrics: `Verse 1
+    id: 'w1',
+    name: 'Ibadah Minggu, 14 Juli 2024',
+    songs: [
+        {
+            id: '1',
+            number: 'KJ 13:1',
+            title: 'Allah Bapa, Tuhan',
+            lyrics: `Verse 1
 Allah Bapa, Tuhan, dimuliakanlah nama-Mu!
 Allah Bapa, Tuhan, dimuliakanlah nama-Mu!
 Langit bumi ciptaan-Mu, kamipun anak-anak-Mu.
 Datanglah dengan kasih-Mu!`,
-  },
-  {
-    id: '2',
-    number: 'KJ 44',
-    title: 'Megah Mulia Tuhanku',
-    lyrics: `Verse 1
+        },
+        {
+            id: '2',
+            number: 'KJ 44',
+            title: 'Megah Mulia Tuhanku',
+            lyrics: `Verse 1
 Megah mulia Tuhanku, bila kupandang alamku,
 karya besar tanganMu;
 bintang, guruh, angkasaraya, tanda kebesaranMu.
@@ -30,12 +32,18 @@ bintang, guruh, angkasaraya, tanda kebesaranMu.
 Chorus
 Maka jiwaku pun memujiMu: "Sungguh besar Kau, Allahku!"
 Maka jiwaku pun memujiMu: "Sungguh besar Kau, Allahku!"`,
+        }
+    ],
   },
-    {
-    id: '3',
-    number: 'NKB 3',
-    title: 'Terpujilah Allah',
-    lyrics: `Verse 1
+  {
+    id: 'w2',
+    name: 'Ibadah Jumat Agung',
+    songs: [
+        {
+            id: '3',
+            number: 'NKB 3',
+            title: 'Terpujilah Allah',
+            lyrics: `Verse 1
 Terpujilah Allah, hikmatNya besar
 Begitu kasihNya 'tuk dunia cemar
 Sehingga dib'rilah PutraNya Kudus
@@ -52,34 +60,20 @@ Dan darah AnakNyalah yang menebus
 Mereka yang yakin 'kan janji kudus
 Dosanya betapapun juga keji
 Dihapus olehNya, dibasuh bersih`,
+        }
+    ],
   },
 ];
 
-const initialWorksheets: Worksheet[] = [
-  {
-    id: 'w1',
-    name: 'Ibadah Minggu, 14 Juli 2024',
-    songs: [initialSongs[0], initialSongs[1]],
-  },
-  {
-    id: 'w2',
-    name: 'Ibadah Jumat Agung',
-    songs: [initialSongs[2]],
-  },
-];
-
-const LS_KEY_SONGS = 'worshipflow_songs';
 const LS_KEY_WORKSHEETS = 'worshipflow_worksheets';
 
 interface WorshipFlowContextType {
-  songs: Song[];
   worksheets: Worksheet[];
-  addSong: (song: Omit<Song, 'id'>, worksheetId?: string) => void;
-  updateSong: (song: Song) => void;
-  deleteSong: (songId: string) => void;
   createWorksheet: (name: string) => void;
   deleteWorksheet: (id: string) => void;
-  addSongToWorksheet: (songId: string, worksheetId: string) => void;
+  updateWorksheetName: (id: string, name: string) => void;
+  addSongToWorksheet: (song: Omit<Song, 'id'>, worksheetId: string) => void;
+  updateSongInWorksheet: (song: Song, worksheetId: string) => void;
   removeSongFromWorksheet: (songId: string, worksheetId: string) => void;
   reorderSongInWorksheet: (
     songId: string,
@@ -87,7 +81,7 @@ interface WorshipFlowContextType {
     direction: 'up' | 'down'
   ) => void;
   getWorksheetById: (id: string) => Worksheet | undefined;
-  getSongById: (id: string) => Song | undefined;
+  getSongFromWorksheet: (songId: string, worksheetId: string) => Song | undefined;
   exportWorksheet: (worksheetId: string) => void;
 }
 
@@ -97,26 +91,20 @@ const WorshipFlowContext = createContext<WorshipFlowContextType | undefined>(
 
 export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
-  const [songs, setSongs] = useState<Song[]>([]);
   const [worksheets, setWorksheets] = useState<Worksheet[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     try {
-      const storedSongs = localStorage.getItem(LS_KEY_SONGS);
       const storedWorksheets = localStorage.getItem(LS_KEY_WORKSHEETS);
 
-      if (storedSongs && storedWorksheets) {
-        setSongs(JSON.parse(storedSongs));
+      if (storedWorksheets) {
         setWorksheets(JSON.parse(storedWorksheets));
       } else {
-        // Initialize with default data if nothing is in local storage
-        setSongs(initialSongs);
         setWorksheets(initialWorksheets);
       }
     } catch (error) {
         console.error("Failed to parse from localStorage", error);
-        setSongs(initialSongs);
         setWorksheets(initialWorksheets);
     }
     setIsLoaded(true);
@@ -124,47 +112,9 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (isLoaded) {
-      localStorage.setItem(LS_KEY_SONGS, JSON.stringify(songs));
       localStorage.setItem(LS_KEY_WORKSHEETS, JSON.stringify(worksheets));
     }
-  }, [songs, worksheets, isLoaded]);
-
-  const addSong = (song: Omit<Song, 'id'>, worksheetId?: string) => {
-    const newSong = { ...song, id: Date.now().toString() };
-    setSongs(prev => [...prev, newSong]);
-    
-    if (worksheetId) {
-        setWorksheets(prev => prev.map(w => {
-            if (w.id === worksheetId) {
-                return {...w, songs: [...w.songs, newSong]};
-            }
-            return w;
-        }));
-    }
-  };
-
-  const updateSong = (updatedSong: Song) => {
-    setSongs((prev) =>
-      prev.map((s) => (s.id === updatedSong.id ? updatedSong : s))
-    );
-    setWorksheets((prev) =>
-      prev.map((w) => ({
-        ...w,
-        songs: w.songs.map((s) => (s.id === updatedSong.id ? updatedSong : s)),
-      }))
-    );
-  };
-
-  const deleteSong = (songId: string) => {
-    setSongs((prev) => prev.filter((s) => s.id !== songId));
-    setWorksheets((prev) =>
-      prev.map((w) => ({ ...w, songs: w.songs.filter((s) => s.id !== songId) }))
-    );
-    toast({
-      title: 'Success',
-      description: 'Song deleted from the library.',
-    });
-  };
+  }, [worksheets, isLoaded]);
 
   const createWorksheet = (name: string) => {
     if (!name.trim()) {
@@ -179,45 +129,60 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
     setWorksheets((prev) => [...prev, newWorksheet]);
   };
   
-   const deleteWorksheet = (id: string) => {
+  const deleteWorksheet = (id: string) => {
     setWorksheets(prev => prev.filter(w => w.id !== id));
     toast({
       title: 'Success',
       description: 'Worksheet deleted.',
-      variant: 'destructive',
     });
    }
+   
+  const updateWorksheetName = (id: string, name: string) => {
+    setWorksheets(prev => prev.map(w => w.id === id ? { ...w, name } : w));
+    toast({
+      title: 'Success',
+      description: 'Worksheet name updated.',
+    });
+  }
 
-  const addSongToWorksheet = (songId: string, worksheetId: string) => {
-    const songToAdd = songs.find((s) => s.id === songId);
-    if (!songToAdd) return;
-    setWorksheets((prev) =>
-      prev.map((w) => {
+  const addSongToWorksheet = (song: Omit<Song, 'id'>, worksheetId: string) => {
+    const newSong = { ...song, id: Date.now().toString() };
+    setWorksheets(prev => prev.map(w => {
         if (w.id === worksheetId) {
-          if (w.songs.some((s) => s.id === songId)) {
-            toast({
-              title: 'Info',
-              description: 'Song is already in the worksheet.',
-            });
-            return w;
-          }
-          toast({ title: 'Success', description: 'Song added to worksheet.' });
-          return { ...w, songs: [...w.songs, songToAdd] };
+            return {...w, songs: [...w.songs, newSong]};
         }
         return w;
-      })
-    );
+    }));
   };
+
+  const updateSongInWorksheet = (updatedSong: Song, worksheetId: string) => {
+    setWorksheets(prev => prev.map(w => {
+      if (w.id === worksheetId) {
+        return {
+          ...w,
+          songs: w.songs.map(s => s.id === updatedSong.id ? updatedSong : s)
+        };
+      }
+      return w;
+    }));
+  };
+
 
   const removeSongFromWorksheet = (songId: string, worksheetId: string) => {
     setWorksheets((prev) =>
       prev.map((w) => {
         if (w.id === worksheetId) {
-          return { ...w, songs: w.songs.filter((s) => s.id !== songId) };
+          const updatedSongs = w.songs.filter((s) => s.id !== songId);
+          // If the deleted song was the selected one, select the next one or null
+          return { ...w, songs: updatedSongs };
         }
         return w;
       })
     );
+     toast({
+      title: 'Success',
+      description: 'Song removed from worksheet.',
+    });
   };
 
   const reorderSongInWorksheet = (
@@ -249,8 +214,9 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
     return worksheets.find(w => w.id === id);
   }
 
-  const getSongById = (id: string) => {
-    return songs.find(s => s.id === id);
+  const getSongFromWorksheet = (songId: string, worksheetId: string) => {
+    const worksheet = getWorksheetById(worksheetId);
+    return worksheet?.songs.find(s => s.id === songId);
   }
   
   const exportWorksheet = (worksheetId: string) => {
@@ -280,18 +246,16 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
   return (
     <WorshipFlowContext.Provider
       value={{
-        songs,
         worksheets,
-        addSong,
-        updateSong,
-        deleteSong,
         createWorksheet,
         deleteWorksheet,
+        updateWorksheetName,
         addSongToWorksheet,
+        updateSongInWorksheet,
         removeSongFromWorksheet,
         reorderSongInWorksheet,
         getWorksheetById,
-        getSongById,
+        getSongFromWorksheet,
         exportWorksheet,
       }}
     >

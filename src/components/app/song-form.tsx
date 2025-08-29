@@ -9,16 +9,16 @@ import { Textarea } from '@/components/ui/textarea';
 import { useWorshipFlow } from '@/context/worship-flow-context';
 import type { Song } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Library, Save } from 'lucide-react';
+import { ArrowLeft, Save } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 
 interface SongFormProps {
   song?: Song;
-  worksheetId?: string;
+  worksheetId: string;
 }
 
 export function SongForm({ song, worksheetId }: SongFormProps) {
-  const { addSong, updateSong } = useWorshipFlow();
+  const { addSongToWorksheet, updateSongInWorksheet } = useWorshipFlow();
   const { toast } = useToast();
   const router = useRouter();
 
@@ -41,24 +41,28 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
     };
 
     if (song) {
-      updateSong({ id: song.id, number, title, lyrics });
+      updateSongInWorksheet({ id: song.id, number, title, lyrics }, worksheetId);
       toast({ title: 'Success', description: 'Song updated successfully.' });
     } else {
-      addSong({ number, title, lyrics }, worksheetId);
-      toast({ title: 'Success', description: 'Song created successfully.' });
+      addSongToWorksheet({ number, title, lyrics }, worksheetId);
+      toast({ title: 'Success', description: 'Song created and added to worksheet.' });
     }
     
-    if (worksheetId) {
-        router.push(`/worksheet/${worksheetId}`);
-    } else {
-        router.push('/library');
-    }
+    router.push(`/worksheet/${worksheetId}`);
   };
+
+  const handleBack = () => {
+    if (worksheetId) {
+      router.push(`/worksheet/${worksheetId}`);
+    } else {
+      router.push('/');
+    }
+  }
 
   return (
       <div className="flex h-screen flex-col">
         <header className="flex h-16 shrink-0 items-center justify-between border-b px-4">
-             <Button variant="ghost" size="icon" onClick={() => router.back()}>
+             <Button variant="ghost" size="icon" onClick={handleBack}>
                 <ArrowLeft />
              </Button>
             <h1 className="font-headline text-xl font-semibold">
@@ -116,7 +120,7 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
         </main>
         <footer className="h-20 border-t p-4 flex items-center justify-center">
             <Button className="w-full" size="lg" onClick={handleSave}>
-                <Save className="mr-2"/> {worksheetId ? "Save and Add to Worksheet" : "Save to Library"}
+                <Save className="mr-2"/> Save Song
             </Button>
        </footer>
       </div>

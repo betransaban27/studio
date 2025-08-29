@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useWorshipFlow } from '@/context/worship-flow-context';
-import { FilePlus2, FolderKanban, Library, Music, Trash2 } from 'lucide-react';
+import { FilePlus2, FolderKanban, Music, Trash2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -56,10 +56,6 @@ export default function Home() {
           </h1>
         </div>
         <div className='flex items-center gap-2'>
-            <Button variant="outline" onClick={() => router.push('/library')} size="sm">
-                <Library className="mr-2 h-4 w-4" />
-                Song Library
-            </Button>
             <Button onClick={() => setDialogOpen(true)} size="sm">
               <FilePlus2 className="mr-2 h-4 w-4" />
               New Worksheet
