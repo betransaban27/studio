@@ -5,7 +5,7 @@ import { WorshipFlowProvider } from '@/context/worship-flow-context';
 
 export const metadata: Metadata = {
   title: 'WorshipFlow',
-  description: 'Aplikasi untuk membantu persiapan slide EasyWorship',
+  description: 'Aplikasi untuk membantu persiapan slide ibadah.',
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="id">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

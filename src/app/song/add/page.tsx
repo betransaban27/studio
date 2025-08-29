@@ -8,7 +8,7 @@ export default function AddSongPage() {
     const worksheetId = searchParams.get('worksheetId');
 
     if (!worksheetId) {
-        return <div className="p-4">Worksheet ID is required to add a song.</div>;
+        return <div className="p-4">ID Lembar Kerja diperlukan untuk menambah lagu.</div>;
     }
 
     return <SongForm worksheetId={worksheetId} />

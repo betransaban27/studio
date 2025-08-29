@@ -59,7 +59,7 @@ export default function WorksheetPage() {
   }, [worksheet, selectedSong]);
   
   if (!worksheet) {
-    return <div className="p-4">Worksheet not found.</div>;
+    return <div className="p-4">Lembar kerja tidak ditemukan.</div>;
   }
   
   const handleSelectSong = (song: Song) => {
@@ -95,10 +95,10 @@ export default function WorksheetPage() {
                 disabled={worksheet.songs.length === 0}
             >
                 <Download className="mr-2 h-4 w-4" />
-                Export
+                Ekspor
             </Button>
             <Button onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>
-              <Plus className="mr-2 h-4 w-4" /> Add Song
+              <Plus className="mr-2 h-4 w-4" /> Tambah Lagu
             </Button>
         </div>
       </header>
@@ -107,7 +107,7 @@ export default function WorksheetPage() {
              <Card className="sticky top-6 flex flex-col bg-card/50">
               <CardHeader className='py-4'>
                 <CardTitle className="font-headline text-lg font-semibold text-card-foreground">
-                  {selectedSong?.title || "Slide Preview"}
+                  {selectedSong?.title || "Pratinjau Slide"}
                 </CardTitle>
               </CardHeader>
               <PreviewPanel song={selectedSong}/>
@@ -117,8 +117,8 @@ export default function WorksheetPage() {
         <div className="flex-1 md:flex-[2_2_0%]">
           <Card>
             <CardHeader>
-                <CardTitle>Song List</CardTitle>
-                <CardDescription>{worksheet.songs.length} songs</CardDescription>
+                <CardTitle>Daftar Lagu</CardTitle>
+                <CardDescription>{worksheet.songs.length} lagu</CardDescription>
             </CardHeader>
             <CardContent>
                 <ScrollArea className="h-[calc(100vh-500px)]">
@@ -191,8 +191,8 @@ export default function WorksheetPage() {
                     ))}
                      {worksheet.songs.length === 0 && (
                         <div className="text-center py-10 text-card-foreground">
-                            <p className="text-sm text-muted-foreground">This worksheet is empty.</p>
-                             <Button variant="link" onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>Add a new song</Button>
+                            <p className="text-sm text-muted-foreground">Lembar kerja ini kosong.</p>
+                             <Button variant="link" onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>Tambah lagu baru</Button>
                         </div>
                     )}
                   </div>
@@ -205,9 +205,9 @@ export default function WorksheetPage() {
       <Dialog open={isEditNameOpen} onOpenChange={setIsEditNameOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Worksheet Name</DialogTitle>
+            <DialogTitle>Ubah Nama Lembar Kerja</DialogTitle>
             <DialogDescription>
-              Enter a new name for your worksheet.
+              Masukkan nama baru untuk lembar kerja Anda.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
@@ -218,8 +218,8 @@ export default function WorksheetPage() {
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditNameOpen(false)}>Cancel</Button>
-            <Button onClick={handleUpdateWorksheetName}>Save</Button>
+            <Button variant="outline" onClick={() => setIsEditNameOpen(false)}>Batal</Button>
+            <Button onClick={handleUpdateWorksheetName}>Simpan</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

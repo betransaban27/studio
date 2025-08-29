@@ -36,16 +36,16 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
 
   const handleSave = () => {
     if (!title || !lyrics) {
-        toast({ title: 'Error', description: 'Title and lyrics are required.', variant: 'destructive' });
+        toast({ title: 'Error', description: 'Judul dan lirik harus diisi.', variant: 'destructive' });
         return;
     };
 
     if (song) {
       updateSongInWorksheet({ id: song.id, number, title, lyrics }, worksheetId);
-      toast({ title: 'Success', description: 'Song updated successfully.' });
+      toast({ title: 'Sukses', description: 'Lagu berhasil diperbarui.' });
     } else {
       addSongToWorksheet({ number, title, lyrics }, worksheetId);
-      toast({ title: 'Success', description: 'Song created and added to worksheet.' });
+      toast({ title: 'Sukses', description: 'Lagu berhasil dibuat dan ditambahkan ke lembar kerja.' });
     }
     
     router.push(`/worksheet/${worksheetId}`);
@@ -66,7 +66,7 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
                 <ArrowLeft />
              </Button>
             <h1 className="font-headline text-xl font-semibold">
-                {song ? 'Edit Song' : 'Add New Song'}
+                {song ? 'Ubah Lagu' : 'Tambah Lagu Baru'}
             </h1>
             <div />
         </header>
@@ -75,27 +75,27 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
             <div className="space-y-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Song Details</CardTitle>
+                        <CardTitle>Detail Lagu</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
-                          <Label htmlFor="number">Number</Label>
+                          <Label htmlFor="number">Nomor</Label>
                           <Input
                             id="number"
                             value={number}
                             onChange={(e) => setNumber(e.target.value)}
                             className="bg-secondary/50"
-                            placeholder="e.g., KJ 13"
+                            placeholder="cth: KJ 13"
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="title">Title</Label>
+                          <Label htmlFor="title">Judul</Label>
                           <Input
                             id="title"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             className="bg-secondary/50"
-                            placeholder="Song title"
+                            placeholder="Judul lagu"
                             required
                           />
                         </div>
@@ -103,7 +103,7 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
                 </Card>
                  <Card>
                     <CardHeader>
-                        <CardTitle>Lyrics</CardTitle>
+                        <CardTitle>Lirik</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <Textarea
@@ -111,7 +111,7 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
                           value={lyrics}
                           onChange={(e) => setLyrics(e.target.value)}
                           className="min-h-[300px] bg-secondary/50 text-base"
-                          placeholder={`Verse 1\nYour lyrics here...\n\nChorus\nMore lyrics...`}
+                          placeholder={`Verse 1\nLirik Anda di sini...\n\nChorus\nLirik lainnya...`}
                           required
                         />
                     </CardContent>
@@ -120,7 +120,7 @@ export function SongForm({ song, worksheetId }: SongFormProps) {
         </main>
         <footer className="h-20 border-t p-4 flex items-center justify-center">
             <Button className="w-full" size="lg" onClick={handleSave}>
-                <Save className="mr-2"/> Save Song
+                <Save className="mr-2"/> Simpan Lagu
             </Button>
        </footer>
       </div>

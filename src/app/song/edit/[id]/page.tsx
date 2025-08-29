@@ -13,13 +13,13 @@ export default function EditSongPage() {
     const worksheetId = searchParams.get('worksheetId');
     
     if (!worksheetId) {
-        return <div className="p-4">Worksheet ID is required to edit a song.</div>;
+        return <div className="p-4">ID Lembar Kerja diperlukan untuk menyunting lagu.</div>;
     }
 
     const song = getSongFromWorksheet(songId, worksheetId);
 
     if (!song) {
-        return <div className="p-4">Song not found</div>
+        return <div className="p-4">Lagu tidak ditemukan</div>
     }
 
     return <SongForm song={song} worksheetId={worksheetId} />

@@ -65,8 +65,8 @@ export function PreviewPanel({ song }: PreviewPanelProps) {
     return (
       <div className="flex aspect-video flex-col items-center justify-center p-4 text-center">
         <MonitorPlay className="h-16 w-16 text-muted-foreground" />
-        <p className="mt-4 font-medium text-card-foreground">Select a song to preview</p>
-        <p className="text-sm text-muted-foreground">The slide preview will appear here.</p>
+        <p className="mt-4 font-medium text-card-foreground">Pilih lagu untuk pratinjau</p>
+        <p className="text-sm text-muted-foreground">Pratinjau slide akan muncul di sini.</p>
       </div>
     );
   }

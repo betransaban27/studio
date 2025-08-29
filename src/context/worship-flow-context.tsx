@@ -104,7 +104,7 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
         setWorksheets(initialWorksheets);
       }
     } catch (error) {
-        console.error("Failed to parse from localStorage", error);
+        console.error("Gagal memuat dari localStorage", error);
         setWorksheets(initialWorksheets);
     }
     setIsLoaded(true);
@@ -120,7 +120,7 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
     if (!name.trim()) {
       toast({
         title: 'Error',
-        description: 'Worksheet name cannot be empty.',
+        description: 'Nama lembar kerja tidak boleh kosong.',
         variant: 'destructive',
       });
       return;
@@ -132,16 +132,16 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
   const deleteWorksheet = (id: string) => {
     setWorksheets(prev => prev.filter(w => w.id !== id));
     toast({
-      title: 'Success',
-      description: 'Worksheet deleted.',
+      title: 'Sukses',
+      description: 'Lembar kerja dihapus.',
     });
    }
    
   const updateWorksheetName = (id: string, name: string) => {
     setWorksheets(prev => prev.map(w => w.id === id ? { ...w, name } : w));
     toast({
-      title: 'Success',
-      description: 'Worksheet name updated.',
+      title: 'Sukses',
+      description: 'Nama lembar kerja diperbarui.',
     });
   }
 
@@ -180,8 +180,8 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
       })
     );
      toast({
-      title: 'Success',
-      description: 'Song removed from worksheet.',
+      title: 'Sukses',
+      description: 'Lagu dihapus dari lembar kerja.',
     });
   };
 
@@ -222,7 +222,7 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
   const exportWorksheet = (worksheetId: string) => {
     const worksheet = getWorksheetById(worksheetId);
     if (!worksheet) {
-      toast({ title: 'Error', description: 'Worksheet not found.', variant: 'destructive'});
+      toast({ title: 'Error', description: 'Lembar kerja tidak ditemukan.', variant: 'destructive'});
       return;
     }
 
@@ -259,7 +259,7 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
         exportWorksheet,
       }}
     >
-      {isLoaded ? children : <div className="flex h-screen items-center justify-center"><p>Loading...</p></div>}
+      {isLoaded ? children : <div className="flex h-screen items-center justify-center"><p>Memuat...</p></div>}
     </WorshipFlowContext.Provider>
   );
 };

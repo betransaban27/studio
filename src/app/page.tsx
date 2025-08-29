@@ -58,7 +58,7 @@ export default function Home() {
         <div className='flex items-center gap-2'>
             <Button onClick={() => setDialogOpen(true)} size="sm">
               <FilePlus2 className="mr-2 h-4 w-4" />
-              New Worksheet
+              Lembar Kerja Baru
             </Button>
         </div>
       </header>
@@ -76,7 +76,7 @@ export default function Home() {
                     <div>
                     <CardTitle>{worksheet.name}</CardTitle>
                     <CardDescription>
-                        {worksheet.songs.length} songs
+                        {worksheet.songs.length} lagu
                     </CardDescription>
                     </div>
                 </div>
@@ -88,17 +88,17 @@ export default function Home() {
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                         <AlertDialogHeader>
-                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogTitle>Apakah Anda benar-benar yakin?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            This action cannot be undone. This will permanently delete the worksheet.
+                            Tindakan ini tidak dapat dibatalkan. Ini akan menghapus lembar kerja secara permanen.
                         </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>Batal</AlertDialogCancel>
                         <AlertDialogAction onClick={(e) => {
                             e.stopPropagation();
                             deleteWorksheet(worksheet.id)
-                        }}>Delete</AlertDialogAction>
+                        }}>Hapus</AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
@@ -107,9 +107,9 @@ export default function Home() {
           ))}
           {worksheets.length === 0 && (
             <div className="py-20 text-center">
-              <p className="text-muted-foreground">No worksheets found.</p>
+              <p className="text-muted-foreground">Tidak ada lembar kerja.</p>
               <p className="text-muted-foreground">
-                Create one to get started.
+                Buat satu untuk memulai.
               </p>
             </div>
           )}
@@ -119,21 +119,21 @@ export default function Home() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create New Worksheet</DialogTitle>
+            <DialogTitle>Buat Lembar Kerja Baru</DialogTitle>
             <DialogDescription>
-              Enter a name for your new worksheet.
+              Masukkan nama untuk lembar kerja baru Anda.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
             <Input
-              placeholder="Worksheet name"
+              placeholder="Nama lembar kerja"
               value={newWorksheetName}
               onChange={(e) => setNewWorksheetName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleCreateWorksheet()}
             />
           </div>
           <DialogFooter>
-            <Button onClick={handleCreateWorksheet}>Create</Button>
+            <Button onClick={handleCreateWorksheet}>Buat</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
