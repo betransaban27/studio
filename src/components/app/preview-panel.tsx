@@ -5,22 +5,36 @@ import { CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, MonitorPlay } from 'lucide-react';
 import { useWorshipFlow } from '@/context/worship-flow-context';
-import { cn } from '@/lib/utils';
+import type { Song } from '@/lib/types';
 
-export function PreviewPanel() {
-  const { selectedSong, getTransformedLyrics } = useWorshipFlow();
+interface PreviewPanelProps {
+  song: Song | null;
+}
+
+const renderLyricsWithHighlight = (lyrics: string) => {
+  const isLabel = (line: string) => /^(Verse|Chorus|Bridge|Intro|Outro|Ending)/i.test(line.trim());
+  
+  return lyrics.split('\n').map((line, index) => {
+    if (isLabel(line)) {
+      return <span key={index} className="text-primary">{line}</span>;
+    }
+    return <React.Fragment key={index}>{line}</React.Fragment>;
+  }).reduce((prev, curr, index) => <>{prev}{index > 0 && '\n'}{curr}</>, <></>);
+};
+
+
+export function PreviewPanel({ song }: PreviewPanelProps) {
   const [slideIndex, setSlideIndex] = useState(0);
 
   const slides = useMemo(() => {
-    if (!selectedSong) return [];
+    if (!song) return [];
     
-    // For now, we are not implementing case transformations in preview
-    const lyrics = getTransformedLyrics(selectedSong, 'original');
+    const lyrics = song.lyrics;
     const lines = lyrics.split('\n');
     const chunks: string[] = [];
     
     let currentChunk: string[] = [];
-    let isLabel = (line: string) => /^(Verse|Chorus|Bridge|Intro|Outro)/i.test(line.trim());
+    let isLabel = (line: string) => /^(Verse|Chorus|Bridge|Intro|Outro|Ending)/i.test(line.trim());
 
     lines.forEach(line => {
         if (isLabel(line) && currentChunk.length > 0) {
@@ -28,7 +42,7 @@ export function PreviewPanel() {
             currentChunk = [line];
         } else {
             currentChunk.push(line);
-            if (currentChunk.filter(l => l.trim() !== '').length === 4) {
+            if (currentChunk.filter(l => l.trim() !== '' && !isLabel(l)).length === 4) {
                  chunks.push(currentChunk.join('\n'));
                  currentChunk = [];
             }
@@ -41,13 +55,13 @@ export function PreviewPanel() {
     
     return chunks.filter(chunk => chunk.trim() !== '');
 
-  }, [selectedSong, getTransformedLyrics]);
+  }, [song]);
 
   useEffect(() => {
     setSlideIndex(0);
-  }, [selectedSong]);
+  }, [song]);
 
-  if (!selectedSong) {
+  if (!song) {
     return (
       <div className="flex aspect-video flex-col items-center justify-center p-4 text-center">
         <MonitorPlay className="h-16 w-16 text-muted-foreground" />
@@ -69,9 +83,9 @@ export function PreviewPanel() {
     <CardContent className="p-4">
       <div className="relative aspect-video w-full overflow-hidden rounded-md bg-black">
         <div className="flex h-full w-full items-center justify-center p-8">
-          <p className="whitespace-pre-wrap text-center font-headline text-2xl font-bold text-white drop-shadow-md md:text-3xl lg:text-4xl">
-            {slides[slideIndex]}
-          </p>
+          <div className="whitespace-pre-wrap text-center font-headline text-2xl font-bold text-white drop-shadow-md md:text-3xl lg:text-4xl">
+            {slides.length > 0 ? renderLyricsWithHighlight(slides[slideIndex]) : ''}
+          </div>
         </div>
       </div>
       <div className="mt-4 flex items-center justify-center gap-4">

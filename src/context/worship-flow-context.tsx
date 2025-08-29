@@ -1,12 +1,12 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, from 'react';
+import { createContext, useContext, useState, useMemo, useEffect } from 'react';
 import type { Song, Worksheet, CaseType } from '@/lib/types';
 import { toSentenceCase, toTitleCase } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
-// Dummy data for initial state
 const initialSongs: Song[] = [
   {
     id: '1',
@@ -31,27 +31,54 @@ Chorus
 Maka jiwaku pun memujiMu: "Sungguh besar Kau, Allahku!"
 Maka jiwaku pun memujiMu: "Sungguh besar Kau, Allahku!"`,
   },
+    {
+    id: '3',
+    number: 'NKB 3',
+    title: 'Terpujilah Allah',
+    lyrics: `Verse 1
+Terpujilah Allah, hikmatNya besar
+Begitu kasihNya 'tuk dunia cemar
+Sehingga dib'rilah PutraNya Kudus
+Mengangkat manusia serta menebus
+
+Chorus
+Pujilah, pujilah! Buatlah dunia
+Bergemar, bergemar mendengar suaraNya
+Dapatkanlah Allah demi PutraNya
+B'ri puji padaNya sebab hikmatNya
+
+Verse 2
+Dan darah AnakNyalah yang menebus
+Mereka yang yakin 'kan janji kudus
+Dosanya betapapun juga keji
+Dihapus olehNya, dibasuh bersih`,
+  },
 ];
 
 const initialWorksheets: Worksheet[] = [
   {
     id: 'w1',
-    name: 'Lagu Minggu Pagi',
-    songs: [initialSongs[0]],
+    name: 'Ibadah Minggu, 14 Juli 2024',
+    songs: [initialSongs[0], initialSongs[1]],
+  },
+  {
+    id: 'w2',
+    name: 'Ibadah Jumat Agung',
+    songs: [initialSongs[2]],
   },
 ];
+
+const LS_KEY_SONGS = 'worshipflow_songs';
+const LS_KEY_WORKSHEETS = 'worshipflow_worksheets';
 
 interface WorshipFlowContextType {
   songs: Song[];
   worksheets: Worksheet[];
-  activeWorksheetId: string | null;
-  selectedSongId: string | null;
-  addSong: (song: Omit<Song, 'id'>) => void;
+  addSong: (song: Omit<Song, 'id'>, worksheetId?: string) => void;
   updateSong: (song: Song) => void;
   deleteSong: (songId: string) => void;
   createWorksheet: (name: string) => void;
-  setActiveWorksheetId: (id: string | null) => void;
-  setSelectedSongId: (id: string | null) => void;
+  deleteWorksheet: (id: string) => void;
   addSongToWorksheet: (songId: string, worksheetId: string) => void;
   removeSongFromWorksheet: (songId: string, worksheetId: string) => void;
   reorderSongInWorksheet: (
@@ -59,18 +86,9 @@ interface WorshipFlowContextType {
     worksheetId: string,
     direction: 'up' | 'down'
   ) => void;
-  transformLyrics: (
-    songId: string,
-    worksheetId: string,
-    caseType: CaseType
-  ) => void;
-  transformAllLyricsInWorksheet: (
-    worksheetId: string,
-    caseType: CaseType
-  ) => void;
-  getTransformedLyrics: (song: Song, caseType: CaseType) => string;
-  activeWorksheet: Worksheet | null;
-  selectedSong: Song | null;
+  getWorksheetById: (id: string) => Worksheet | undefined;
+  getSongById: (id: string) => Song | undefined;
+  exportWorksheet: (worksheetId: string) => void;
 }
 
 const WorshipFlowContext = createContext<WorshipFlowContextType | undefined>(
@@ -79,16 +97,45 @@ const WorshipFlowContext = createContext<WorshipFlowContextType | undefined>(
 
 export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
-  const [songs, setSongs] = useState<Song[]>(initialSongs);
-  const [worksheets, setWorksheets] = useState<Worksheet[]>(initialWorksheets);
-  const [activeWorksheetId, setActiveWorksheetId] = useState<string | null>(
-    initialWorksheets[0]?.id || null
-  );
-  const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
+  const [songs, setSongs] = useState<Song[]>([]);
+  const [worksheets, setWorksheets] = useState<Worksheet[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
 
-  const addSong = (song: Omit<Song, 'id'>) => {
+  useEffect(() => {
+    try {
+      const storedSongs = localStorage.getItem(LS_KEY_SONGS);
+      const storedWorksheets = localStorage.getItem(LS_KEY_WORKSHEETS);
+
+      if (storedSongs && storedWorksheets) {
+        setSongs(JSON.parse(storedSongs));
+        setWorksheets(JSON.parse(storedWorksheets));
+      } else {
+        // Initialize with default data if nothing is in local storage
+        setSongs(initialSongs);
+        setWorksheets(initialWorksheets);
+      }
+    } catch (error) {
+        console.error("Failed to parse from localStorage", error);
+        setSongs(initialSongs);
+        setWorksheets(initialWorksheets);
+    }
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem(LS_KEY_SONGS, JSON.stringify(songs));
+      localStorage.setItem(LS_KEY_WORKSHEETS, JSON.stringify(worksheets));
+    }
+  }, [songs, worksheets, isLoaded]);
+
+  const addSong = (song: Omit<Song, 'id'>, worksheetId?: string) => {
     const newSong = { ...song, id: Date.now().toString() };
-    setSongs((prev) => [...prev, newSong]);
+    const newSongs = [...songs, newSong];
+    setSongs(newSongs);
+    if (worksheetId) {
+        addSongToWorksheet(newSong.id, worksheetId);
+    }
     toast({ title: 'Success', description: 'Song added successfully.' });
   };
 
@@ -128,8 +175,16 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
     }
     const newWorksheet = { id: Date.now().toString(), name, songs: [] };
     setWorksheets((prev) => [...prev, newWorksheet]);
-    setActiveWorksheetId(newWorksheet.id);
   };
+  
+   const deleteWorksheet = (id: string) => {
+    setWorksheets(prev => prev.filter(w => w.id !== id));
+    toast({
+      title: 'Success',
+      description: 'Worksheet deleted.',
+      variant: 'destructive',
+    });
+   }
 
   const addSongToWorksheet = (songId: string, worksheetId: string) => {
     const songToAdd = songs.find((s) => s.id === songId);
@@ -144,6 +199,7 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
             });
             return w;
           }
+          toast({ title: 'Success', description: 'Song added to worksheet.' });
           return { ...w, songs: [...w.songs, songToAdd] };
         }
         return w;
@@ -160,9 +216,6 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
         return w;
       })
     );
-    if (selectedSongId === songId) {
-      setSelectedSongId(null);
-    }
   };
 
   const reorderSongInWorksheet = (
@@ -190,70 +243,57 @@ export const WorshipFlowProvider = ({ children }: { children: ReactNode }) => {
     );
   };
 
-  const getTransformedLyrics = (song: Song, caseType: CaseType): string => {
-    switch (caseType) {
-      case 'uppercase':
-        return song.lyrics.toUpperCase();
-      case 'titlecase':
-        return toTitleCase(song.lyrics);
-      case 'sentencecase':
-        return toSentenceCase(song.lyrics);
-      case 'original':
-      default:
-        return song.lyrics;
-    }
-  };
+  const getWorksheetById = (id: string) => {
+    return worksheets.find(w => w.id === id);
+  }
 
-  const transformLyrics = (
-    songId: string,
-    worksheetId: string,
-    caseType: CaseType
-  ) => {
-    // This is a dummy function as we are not persisting the transformation.
-    // The actual transformation happens in getTransformedLyrics.
-    // This function is here to represent the action.
-  };
-
-  const transformAllLyricsInWorksheet = (
-    worksheetId: string,
-    caseType: CaseType
-  ) => {
-    // This is a dummy function as well.
-  };
+  const getSongById = (id: string) => {
+    return songs.find(s => s.id === id);
+  }
   
-  const activeWorksheet = useMemo(() => {
-    return worksheets.find((w) => w.id === activeWorksheetId) || null
-  }, [worksheets, activeWorksheetId]);
+  const exportWorksheet = (worksheetId: string) => {
+    const worksheet = getWorksheetById(worksheetId);
+    if (!worksheet) {
+      toast({ title: 'Error', description: 'Worksheet not found.', variant: 'destructive'});
+      return;
+    }
 
-  const selectedSong = useMemo(() => {
-    return activeWorksheet?.songs.find((s) => s.id === selectedSongId) || null
-  }, [activeWorksheet, selectedSongId]);
+    const content = worksheet.songs
+      .map((song) => {
+        return `${song.number}\n${song.title}\n\n${song.lyrics}`;
+      })
+      .join('\n\n\n');
 
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${worksheet.name}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <WorshipFlowContext.Provider
       value={{
         songs,
         worksheets,
-        activeWorksheetId,
-        selectedSongId,
         addSong,
         updateSong,
         deleteSong,
         createWorksheet,
-        setActiveWorksheetId,
-        setSelectedSongId,
+        deleteWorksheet,
         addSongToWorksheet,
         removeSongFromWorksheet,
         reorderSongInWorksheet,
-        transformLyrics,
-        transformAllLyricsInWorksheet,
-        getTransformedLyrics,
-        activeWorksheet,
-        selectedSong
+        getWorksheetById,
+        getSongById,
+        exportWorksheet,
       }}
     >
-      {children}
+      {isLoaded ? children : <div className="flex h-screen items-center justify-center"><p>Loading...</p></div>}
     </WorshipFlowContext.Provider>
   );
 };

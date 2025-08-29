@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
+import { WorshipFlowProvider } from '@/context/worship-flow-context';
 
 export const metadata: Metadata = {
   title: 'WorshipFlow',
@@ -23,7 +24,11 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        {children}
+        <WorshipFlowProvider>
+          <div className="md:max-w-2xl md:mx-auto md:border-x md:border-border min-h-screen">
+            {children}
+          </div>
+        </WorshipFlowProvider>
         <Toaster />
       </body>
     </html>
