@@ -99,109 +99,113 @@ export default function WorksheetPage() {
             </Button>
         </div>
       </header>
-      <main className="flex flex-1 flex-col gap-4 overflow-hidden p-4 md:flex-row">
-        <div className="flex flex-[3] flex-col gap-4">
-             <Card className="flex flex-col bg-card/50">
-              <CardHeader className='py-4'>
-                <CardTitle className="font-headline text-lg font-semibold text-card-foreground">
-                  {selectedSong?.title || "Pratinjau Slide"}
-                </CardTitle>
-              </CardHeader>
-              <PreviewPanel song={selectedSong}/>
-            </Card>
-             <div>
-                <Button className='w-full' onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>
-                    <Plus className="mr-2 h-4 w-4" /> Tambah Lagu
-                </Button>
+      <main className="flex flex-1 flex-col overflow-hidden p-4">
+        <Card className="flex flex-1 flex-col md:flex-row overflow-hidden">
+            {/* Kolom Kiri: Preview dan Tambah Lagu */}
+            <div className="flex flex-[3] flex-col p-4">
+                <div className='flex flex-col flex-1'>
+                    <Card className="flex flex-col bg-card/50 flex-1">
+                        <CardHeader className='py-4'>
+                            <CardTitle className="font-headline text-lg font-semibold text-card-foreground">
+                            {selectedSong?.title || "Pratinjau Slide"}
+                            </CardTitle>
+                        </CardHeader>
+                        <PreviewPanel song={selectedSong}/>
+                    </Card>
+                    <div className='pt-4'>
+                        <Button className='w-full' onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>
+                            <Plus className="mr-2 h-4 w-4" /> Tambah Lagu
+                        </Button>
+                    </div>
+                </div>
             </div>
-        </div>
 
-        <div className="flex flex-[2] flex-col">
-          <Card className="flex-1 flex flex-col">
-            <CardHeader>
-                <CardTitle>Daftar Lagu</CardTitle>
-                <CardDescription>{worksheet.songs.length} lagu</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-1 overflow-hidden">
-                <ScrollArea className="h-full pr-3">
-                  <div className="space-y-2">
-                    {worksheet.songs.map((song, index) => (
-                      <div
-                        key={song.id}
-                        onClick={() => handleSelectSong(song)}
-                        className={cn(
-                          'group flex cursor-pointer items-center gap-2 rounded-lg border border-transparent p-3 transition-colors',
-                          selectedSong?.id === song.id
-                            ? 'border-primary bg-primary/10'
-                            : 'hover:bg-muted/50'
-                        )}
-                      >
-                        <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground" />
-                        <div className="flex-1">
-                          <p className="font-semibold text-card-foreground">{song.title}</p>
-                          <p className="text-sm text-muted-foreground">{song.number}</p>
-                        </div>
-                        <div className="flex items-center gap-1 opacity-100 md:opacity-0 transition-opacity group-hover:opacity-100">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={(e) => {
+            {/* Kolom Kanan: Daftar Lagu */}
+            <div className="flex flex-[2] flex-col border-t md:border-t-0 md:border-l">
+                <CardHeader>
+                    <CardTitle>Daftar Lagu</CardTitle>
+                    <CardDescription>{worksheet.songs.length} lagu</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-1 overflow-hidden p-4 pt-0">
+                    <ScrollArea className="h-full pr-3">
+                    <div className="space-y-2">
+                        {worksheet.songs.map((song, index) => (
+                        <div
+                            key={song.id}
+                            onClick={() => handleSelectSong(song)}
+                            className={cn(
+                            'group flex cursor-pointer items-center gap-2 rounded-lg border border-transparent p-3 transition-colors',
+                            selectedSong?.id === song.id
+                                ? 'border-primary bg-primary/10'
+                                : 'hover:bg-muted/50'
+                            )}
+                        >
+                            <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground" />
+                            <div className="flex-1">
+                            <p className="font-semibold text-card-foreground">{song.title}</p>
+                            <p className="text-sm text-muted-foreground">{song.number}</p>
+                            </div>
+                            <div className="flex items-center gap-1 opacity-100 md:opacity-0 transition-opacity group-hover:opacity-100">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    router.push(`/song/edit/${song.id}?worksheetId=${worksheetId}`);
+                                }}
+                            >
+                                <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                disabled={index === 0}
+                                onClick={(e) => {
                                 e.stopPropagation();
-                                router.push(`/song/edit/${song.id}?worksheetId=${worksheetId}`);
-                            }}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            disabled={index === 0}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              reorderSongInWorksheet(song.id, worksheet.id, 'up');
-                            }}
-                          >
-                            <ArrowUp className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            disabled={index === worksheet.songs.length - 1}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              reorderSongInWorksheet(song.id, worksheet.id, 'down');
-                            }}
-                          >
-                            <ArrowDown className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive hover:text-destructive"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              removeSongFromWorksheet(song.id, worksheet.id);
-                            }}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                                reorderSongInWorksheet(song.id, worksheet.id, 'up');
+                                }}
+                            >
+                                <ArrowUp className="h-4 w-4" />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                disabled={index === worksheet.songs.length - 1}
+                                onClick={(e) => {
+                                e.stopPropagation();
+                                reorderSongInWorksheet(song.id, worksheet.id, 'down');
+                                }}
+                            >
+                                <ArrowDown className="h-4 w-4" />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-destructive hover:text-destructive"
+                                onClick={(e) => {
+                                e.stopPropagation();
+                                removeSongFromWorksheet(song.id, worksheet.id);
+                                }}
+                            >
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                            </div>
                         </div>
-                      </div>
-                    ))}
-                     {worksheet.songs.length === 0 && (
-                        <div className="text-center py-10 text-card-foreground">
-                            <p className="text-sm text-muted-foreground">Lembar kerja ini kosong.</p>
-                             <Button variant="link" onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>Tambah lagu baru</Button>
-                        </div>
-                    )}
-                  </div>
-                </ScrollArea>
-            </CardContent>
-           </Card>
-        </div>
+                        ))}
+                        {worksheet.songs.length === 0 && (
+                            <div className="text-center py-10 text-card-foreground">
+                                <p className="text-sm text-muted-foreground">Lembar kerja ini kosong.</p>
+                                <Button variant="link" onClick={() => router.push(`/song/add?worksheetId=${worksheetId}`)}>Tambah lagu baru</Button>
+                            </div>
+                        )}
+                    </div>
+                    </ScrollArea>
+                </CardContent>
+            </div>
+        </Card>
       </main>
 
       <Dialog open={isEditNameOpen} onOpenChange={setIsEditNameOpen}>
