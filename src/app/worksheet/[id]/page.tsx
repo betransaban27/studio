@@ -99,8 +99,8 @@ export default function WorksheetPage() {
             </Button>
         </div>
       </header>
-      <main className="flex flex-1 flex-col gap-4 overflow-hidden p-4 md:flex-row md:p-6">
-        <div className="flex flex-[3] flex-col gap-4">
+      <main className="flex flex-1 flex-col gap-2 overflow-hidden p-4 md:flex-row md:p-6">
+        <div className="flex flex-[3] flex-col gap-2">
              <Card className="flex flex-col bg-card/50">
               <CardHeader className='py-4'>
                 <CardTitle className="font-headline text-lg font-semibold text-card-foreground">
